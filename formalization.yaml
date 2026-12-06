@@ -1,0 +1,72 @@
+version: "v0.4"
+project:
+  name: "Sharp L2 approximation of isotropic Sobolev balls by shallow ReLU power networks"
+  description: >-
+    For each dimension d ≥ 2, integer activation degree k ≥ 1 and real smoothness
+    s > 0, the worst best L2 approximation error on the isotropic Sobolev unit
+    ball of the Euclidean unit ball has matching upper and lower bounds. For n
+    neurons with unrestricted real parameters the rate is n^(-s/d) below
+    s = d(k+1), (log(2+n)/n)^(k+1) at equality and n^(-(k+1)) above it.
+    At equality, for every positive width a radial polynomial in the Sobolev
+    unit ball attains the lower bound up to a constant independent of the width.
+  authors: ["Yimin Zhong"]
+  responsible_maintainers: ["Yimin Zhong"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.CA", "cs.LG"]
+  msc2020: ["41A25", "68T07"]
+sources:
+  - title: "Sharp L2 approximation of isotropic Sobolev balls by shallow ReLU power networks"
+    type: paper
+    relationship: formalizes
+    location: "Theorem 1 and its critical radial-polynomial assertion"
+    note: "Companion working manuscript. No public identifier is supplied."
+  - title: "Approximation Rates for Shallow ReLU^k Neural Networks on Sobolev Spaces via the Radon Transform"
+    authors: ["Tong Mao", "Jonathan W. Siegel", "Jinchao Xu"]
+    type: paper
+    relationship: background
+    id: "https://doi.org/10.1137/24M1686693"
+    location: "Equation (1.9) and Table 1"
+    note: "The approximation problem here is their case with both integrability exponents equal to two."
+  - title: "Shallow neural network approximation in mixed Sobolev spaces"
+    authors: ["Yuwen Li", "Guozhi Zhang"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/2609.05263"
+    note: "Comparison for the dyadic upper-bound construction."
+status:
+  scope: >-
+    The full two-sided estimate and the critical radial witness are compared.
+    The domain is the Euclidean unit ball, the target and error use exponent two,
+    and the weights may depend on the target. At critical smoothness the witness
+    may depend on n. Comparison constants are existential.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "ShallowSobolev.Palomar.sharpRates"
+      file: "Solution.lean"
+    - declaration: "ShallowSobolev.Palomar.criticalRadialLower"
+      file: "Solution.lean"
+automation:
+  methods:
+    - method: agent
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        The maintainer directed the research question and revisions. Codex assisted
+        with the mathematical arguments, their Lean implementation, comparison of
+        the manuscript and statements, and packaging. The proofs use Mathlib tactics.
+review:
+  status: self-assessed
+  notes: >-
+    The two statements were checked against the companion manuscript.
+    Audit.lean checks the public and private library declarations. The two private
+    specification axioms in Challenge.lean state the questions for Comparator.
+    Solution.lean imports the substantive proofs separately.
+fidelity:
+  divergences: >-
+    Norms and approximation errors use extended nonnegative reals. Targets are
+    identified almost everywhere. In the endpoint argument the formal proof
+    averages finitely many frozen choices and obtains an exact separator by
+    projection. The resulting minimax estimate and width-dependent witness have
+    the quantifiers of Theorem 1.

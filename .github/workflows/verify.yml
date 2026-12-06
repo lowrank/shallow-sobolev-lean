@@ -1,0 +1,43 @@
+name: Verify Lean proofs
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
+        with:
+          auto-config: "false"
+          build: "true"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "true"
+      - name: Audit public and private library declarations
+        run: lake env lean -DwarningAsError=true Audit.lean
+      - name: Prepare the Comparator sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Compare the Challenge and Solution with Lean and con-ron
+        env:
+          LAKE_ARTIFACT_CACHE: "false"
+          LAKE_RESTORE_ARTIFACTS: "false"
+        run: |
+          checker="$(lean --print-prefix)/bin/con-ron"
+          config="$RUNNER_TEMP/shallow-sobolev-comparator.json"
+          jq --arg checker "$checker" \
+            '. + {external_kernels: {"con-ron": [$checker, "--jobs=1"]}}' \
+            comparator.json > "$config"
+          lake comparator --config "$config"
